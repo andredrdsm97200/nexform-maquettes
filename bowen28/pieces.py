@@ -19,7 +19,7 @@ COLORS = {   # nom affiche, rgb (rendu)
     "alu": ("Gris alu / argent", (0.72, 0.75, 0.78)),
     "noir": ("Noir", (0.13, 0.13, 0.14)),
     "teck": ("Teck (beige / bois)", (0.78, 0.63, 0.45)),
-    "taupe": ("Taupe", (0.62, 0.55, 0.48)),
+    "taupe": ("Beige (SUNLU)", (0.79, 0.70, 0.61)),   # cle historique « taupe » : la couleur des coussins (v25.5 : beige SUNLU)
 }
 
 

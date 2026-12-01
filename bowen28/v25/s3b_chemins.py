@@ -83,10 +83,9 @@ ORDRE += tous('coussin_siege_console_assise', DESSUS, cone=True) + tous('coussin
 # 7. La banquette avant
 for n in S.AV:
     ORDRE += tous(n, DESSUS, cone=True)
-# 8. Les coussins de plat-bord
-for k in (1, 2, 3):
-    for n in S.PC(k):
-        ORDRE += tous(n, vers_axe, cone=True)
+# 8. Les coussins de plat-bord (v25.5 : un seul par cote)
+for n in S.PC:
+    ORDRE += tous(n, vers_axe, cone=True)
 # 9. Les moteurs (dans l'ordre de la notice) : chaque moteur est monte sur la table (v25.3 : embase sous le bloc gris,
 #    helice sur la torpille, controle plus bas) puis pousse vers l'avant sur la chaise ; la cheville dans le bloc avant
 #    le capot ; flap et verin pousses ensemble contre le tableau
@@ -103,11 +102,22 @@ def dehors(k): return (0, 0, 1) if P[k].bounding_box()[5] > 0 else (0, 0, -1)
 ORDRE += tous('pare_battage', dehors, cone=True)
 # le crochet (v25.2) s'accroche a l'anneau en pivotant autour de sa barrette : pas de ligne droite, son chemin est
 # cherche en 2D sur l'anneau imprime (pare_battages25.chemin_crochet) ; sans chemin, le programme s'arrete
+# v25.5 : avec la coupe reelle du coussin de plat-bord devant chaque anneau (sur la largeur du crochet)
 import pare_battages25 as PBT
-_ch = PBT.chemin_crochet()
-if not _ch:
-    sys.exit("crochet de pare-battage : aucun chemin pour l'accrocher a l'anneau")
-print(f"crochet de pare-battage : s'accroche a l'anneau en pivotant de {max(a for a, _, _ in _ch):.0f} deg autour de la barrette (chemin 2D)")
+import combler25 as CB
+_coque = P['blanc__coque_arriere__0'] + P['blanc__coque_avant__0']
+_angles = []
+for _xc, _s in PBT.PLACES:
+    _c = P[f"taupe__coussin_plat_bord_{'babord' if _s < 0 else 'tribord'}__0"]
+    _zw = CB.paroi_z(_coque, _xc, _s, y=48.0)
+    _tr = _c ^ Manifold.cube([PBT.K_EP + 0.2, 40.0, 40.0]).translate([_xc - PBT.K_EP / 2 - 0.1, 30.0, -60.0 if _s < 0 else 20.0])
+    _cs = _tr.transform([[0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]]).project()        # vu le long de x : (z, y)
+    _poly = [[(-_s * (z - _zw), y - PBT.A_BAS) for z, y in pl] for pl in _cs.to_polygons()]
+    _ch = PBT.chemin_crochet(coussin=_poly)
+    if not _ch:
+        sys.exit(f"crochet de pare-battage (x = {_xc}, cote {_s}) : aucun chemin pour l'accrocher a l'anneau")
+    _angles.append(max(a for a, _, _ in _ch))
+print(f"crochet de pare-battage : s'accroche aux {len(_angles)} anneaux en pivotant de {max(_angles):.0f} deg au plus autour de la barrette (chemin 2D, coussin de plat-bord en place)")
 ORDRE += tous('crochet_pare_battage', None, hors="s'accroche en pivotant autour de la barrette : chemin verifie en 2D ci-dessus")
 
 # la notice et ce controle parlent des memes pieces, dans le meme ordre (etapes, et sous-etapes numerotees)

@@ -57,7 +57,9 @@ A_PROF, A_BARRE_E = 2.6, 1.0      # profondeur de la poche ; epaisseur de la bar
 A_LARG = 4.0                      # largeur de la poche le long de la paroi : la barrette fait pont sur 4 mm
 A_FENTE, A_BARRE_H = 2.0, 1.4     # hauteur des 2 fentes (sous et sur la barrette) ; hauteur de la barrette
 A_DROIT = 2 * A_FENTE + A_BARRE_H # 5,4 mm de poche droite, puis le haut a 45 deg (2,6 mm)
-A_BAS = 39.3                      # bas de la poche : haut des boudins a 38,4 mm ; haut de la poche a 47,3 (coussins : 49,0)
+A_BAS = 39.3                      # bas de la poche : haut des boudins a 38,4 mm ; haut de la poche a 47,3
+COUSSIN_BAS = 49.0                # dessous a plat du coussin de plat-bord, quand on ne donne pas sa coupe reelle (le
+                                  # crochet passe encore a 46,2 mm) ; v25.5 : s3b_chemins verifie avec la coupe reelle
 
 
 def pare_battage_local():
@@ -111,11 +113,12 @@ def crochet_local():
     return Manifold.extrude(cs, K_EP).translate([0, 0, -K_EP / 2])
 
 
-def chemin_crochet(marge=K_MARGE):
+def chemin_crochet(marge=K_MARGE, coussin=None):
     """Regle 1 pour le crochet, qui s'accroche en pivotant : cherche en 2D (u, v) un chemin du crochet, de sa pose
     finale jusqu'a hors de la paroi, en tournant autour du centre du U et en glissant (pas de 2,5 deg et 0,05 mm), sur
-    l'anneau tel qu'il est imprime, grossi de la marge d'impression ; boudin et coussin approches par des
-    polygones. Renvoie la liste des poses (angle, du, dv) ou None."""
+    l'anneau tel qu'il est imprime, grossi de la marge d'impression ; boudin approche par un polygone ; coussin de
+    plat-bord : ses contours dans le repere de l'anneau (liste de [(u, v), ...], v25.5 : sa coupe reelle devant
+    l'anneau), sinon un dessous a plat a COUSSIN_BAS. Renvoie la liste des poses (angle, du, dv) ou None."""
     import collections
     from shapely.geometry import Polygon, box
     from shapely.ops import unary_union
@@ -125,7 +128,10 @@ def chemin_crochet(marge=K_MARGE):
     poche = Polygon([(0, 0), (-A_PROF, 0), (-A_PROF, A_DROIT), (0, haut)])
     barre = box(-A_BARRE_E, A_FENTE, 0, A_FENTE + A_BARRE_H)
     boudin = box(0, -14, 5.5, 38.4 - A_BAS)
-    coussin = Polygon([(0, 51.0 - A_BAS), (2.4, 49.0 - A_BAS), (8, 49.0 - A_BAS), (8, 24), (0, 24)])
+    if coussin is None:
+        coussin = Polygon([(0, COUSSIN_BAS - A_BAS), (8, COUSSIN_BAS - A_BAS), (8, 24), (0, 24)])
+    else:
+        coussin = unary_union([Polygon(c).buffer(0) for c in coussin if len(c) >= 3])
     obst = prep(unary_union([box(-12, -14, 0, 24).difference(poche), barre, boudin, coussin]).buffer(marge))
     g0, c = crochet_profil()
     if obst.intersects(g0): return None

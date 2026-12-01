@@ -1,11 +1,11 @@
-"""Controle final du kit v25.4 (sans colle) : quantites, STL et 3MF relus, couleurs, pieces supprimees, fichiers,
+"""Controle final du kit v25.5 (sans colle) : quantites, STL et 3MF relus, couleurs, pieces supprimees, fichiers,
 et aucune mention de colle ou de goupille dans les consignes (sauf pour dire qu'il n'y en a pas)."""
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))   # dossier bowen28 du depot
 import os, re, json, glob, pickle, collections
 import numpy as np, trimesh
 HERE = ROOT + '/v25'
-KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.4')
+KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.5')
 meta = json.load(open(os.path.join(HERE, 'kit_meta.json')))
 v25 = pickle.load(open(os.path.join(HERE, 'v25b.pkl'), 'rb'))
 err = []
@@ -27,9 +27,11 @@ for n, (q, f) in sorted(stl.items()):
     if not ok: err.append(('stl', n, m.is_watertight, m.body_count, m.bounds[0][2]))
 # 3) couleur de chaque STL = couleur de la piece dans l'assemblage
 col = {k.split('__')[1]: k.split('__')[0] for k in v25}
+DOSSIER = {'beige': 'taupe'}          # v25.5 : le dossier « 5_beige » range la couleur des coussins (cle historique « taupe »)
 for n, (q, f) in stl.items():
     if '0_eprouvette' in f: continue
     d = os.path.basename(os.path.dirname(f)).split('_', 1)[1]
+    d = DOSSIER.get(d, d)
     if col[n] != d: err.append(('couleur', n, col[n], d))
 # 4) 3MF : nombre d'objets, etancheite, dans le plateau de 256 mm (marge 8 mm), 5 mm entre pieces
 n3 = 0
@@ -54,7 +56,7 @@ for n in list(stl) + list(asm):
 # 6) fichiers attendus
 for f in ('LISEZMOI.txt', 'FICHE_IMPRESSION.pdf', 'plateaux_apercu.png', 'eprouvette.png'):
     if not os.path.exists(os.path.join(KIT, f)): err.append(('manque', f))
-if not os.path.exists(os.path.join(KIT, 'notice_de_montage_v25.4.pdf')):
+if not os.path.exists(os.path.join(KIT, 'notice_de_montage_v25.5.pdf')):
     print("note : notice de montage absente (la construire avec : ./construire.sh --notice)")
 # 7) consignes : « colle » / « goupille » seulement pour dire qu'il n'y en a pas
 import sys; sys.path.insert(0, ROOT)

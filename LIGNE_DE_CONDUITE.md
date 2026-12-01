@@ -81,4 +81,38 @@ par côté, une côte par flanc), tableau d'interrupteurs (+0,1 mm par côté, 6
 (4 côtes sur son tenon losange), pompe du volant (4 côtes dans son logement, 3 sur son tenon avant), barre de
 console (3 côtes par patte). Sur une maquette déjà imprimée, il suffit de réimprimer ces 6 pièces. Moteurs en 3 pièces
 (v25.3) : l'embase pend sous le bloc gris (3 côtes dans chacun de ses 2 logements), l'hélice tient sur un tenon
-losange horizontal (4 côtes dans son logement).
+losange horizontal (4 côtes dans son logement). Coussins de plat-bord (v25.5) : accrochés à la paroi, ils tiennent sur
+leurs 6 nervures blanches par 12 côtes chacun (une de chaque côté de chaque fente, à mi-hauteur) ; leur jeu vers le
+haut, le long des nervures inclinées (0,37 mm), est admis : leur poids les ramène en place.
+
+## Règle 3 – Une pièce posée sur une pièce déjà imprimée l'épouse
+
+*24 au 28 novembre 2026, test d'impression du Bowen 28 (kit v25.4, tout imprimé sauf les coussins et les SeaDek).*
+Il restait du jour entre les coussins de plat-bord et la paroi courbe du cockpit ; le bas des coussins ne suivait pas
+l'arrondi des bandes blanches de la coque, dont le bout dépassait, et les 3 coussins de chaque côté laissaient voir
+leurs joints. La coque était déjà imprimée : c'est aux coussins de s'adapter.
+
+**La règle**
+
+- Une pièce qui vient se poser sur une pièce déjà imprimée (coussin sur la coque, habillage sur une paroi) est
+  dessinée sur la forme réelle de cette pièce, telle qu'elle sort de ses fichiers d'impression. On adapte la nouvelle
+  pièce, jamais celle qui est déjà imprimée.
+- Elle la suit au jeu de 0,1 mm : pas de jour visible entre les deux.
+- Là où la pièce d'en dessous reste visible (les bandes blanches dans les fentes d'un coussin), les deux affleurent :
+  la nouvelle pièce reprend son arrondi et s'arrête là où elle s'arrête.
+- Un petit défaut d'impression de la pièce d'en dessous n'est pas recopié : la nouvelle pièce suit sa forme nominale
+  (les 2 côtés de la coque moyennés, défauts courts écartés) et contourne le défaut, qui est signalé.
+- Une pièce longue qu'on voit d'un bout à l'autre s'imprime d'un seul tenant quand le plateau le permet : pas de
+  joint visible.
+
+**Vérifié par** `bowen28/v25/combler25.py` (fonction `affleurement`), appelée par `bowen28/v25/s4_coussins.py` à
+chaque construction : le long de chaque fente, la bande blanche et le coussin ont la même saillie à 0,2 mm près ; le
+bas du coussin est à 0,4 mm au plus de la fin du blanc (le bout du biseau blanc plus fin que 0,4 mm reste au ras de la
+paroi : un bord de coussin plus fin ne s'imprime pas). Le script doit afficher « regle 3 – coussins qui n'epousent pas
+la coque : 0 », sinon le kit n'est pas fabriqué. Aucun chevauchement avec la pièce déjà imprimée : `s3_assemblage.py`
+(« interferences > 0,02 mm3 : 0 »).
+
+**Appliqué au Bowen 28** (v25.5) : un coussin de plat-bord par côté au lieu de 3, d'un seul tenant (180 mm), dessiné
+sur les 6 nervures de la coque v25.4 ; il descend jusqu'au bout des bandes blanches (en bas de la paire 3, avec la même
+marche franche de 1,5 mm que le blanc), son dos suit la paroi à 0,1 mm et il se clipse (règle 2). Défaut de la coque
+signalé : une bosse de 1 mm au coude de la 4e nervure tribord (2e paire de bandes), que le coussin contourne.

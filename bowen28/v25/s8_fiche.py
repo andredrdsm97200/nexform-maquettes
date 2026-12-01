@@ -11,16 +11,16 @@ from reportlab.lib.colors import HexColor
 import re
 
 HERE = ROOT + '/v25'
-KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.4')
+KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.5')
 meta = json.load(open(os.path.join(HERE, 'kit_meta.json')))
 plates = meta['plates']; pieces = meta['pieces']
 for n, f in (('Exo', 'Exo2-800-italic'), ('Exo9', 'Exo2-900-italic'), ('Sans', 'DMSans-400'), ('SansB', 'DMSans-700'), ('Mono', 'DMMono-500')):
     pdfmetrics.registerFont(TTFont(n, f'{ROOT}/fonts/{f}.ttf'))
 W, H = 595.28, 841.89; M = 34
 INK, BG, LINE, MUTED, FLUO, WHITE = HexColor('#121418'), HexColor('#F3F5F7'), HexColor('#D9DDE2'), HexColor('#5F6670'), HexColor('#95FA05'), HexColor('#FFFFFF')
-SW = {'blanc': '#F2EFE6', 'alu': '#B8BEC4', 'noir': '#26272B', 'teck': '#C29A6A', 'taupe': '#8C7A6B', 'tpu': '#0E0E10'}
-FIL = {'blanc': 'PLA Matte Ivory White', 'alu': 'PLA Basic Silver', 'noir': 'PLA Matte Charcoal', 'teck': 'PLA Matte Caramel', 'taupe': 'PLA Matte Dark Brown'}
-CNAME = {'blanc': 'Blanc cassé', 'alu': 'Gris alu', 'noir': 'Noir', 'teck': 'Teck', 'taupe': 'Taupe'}
+SW = {'blanc': '#F2EFE6', 'alu': '#B8BEC4', 'noir': '#26272B', 'teck': '#C29A6A', 'taupe': '#C9B29B', 'tpu': '#0E0E10'}   # taupe : couleur des coussins (v25.5 : beige SUNLU)
+FIL = {'blanc': 'PLA Matte Ivory White', 'alu': 'PLA Basic Silver', 'noir': 'PLA Matte Charcoal', 'teck': 'PLA Matte Caramel', 'taupe': 'SUNLU PLA Beige'}
+CNAME = {'blanc': 'Blanc cassé', 'alu': 'Gris alu', 'noir': 'Noir', 'teck': 'Teck', 'taupe': 'Beige'}
 import sys; sys.path.insert(0, HERE)
 from noms25 import nice
 
@@ -62,17 +62,17 @@ def grams_txt(g):
 
 def footer(c, page):
     logo(c, M, 15, 18, INK)
-    t(c, "BOWEN 28 · 1:19 · KIT D'IMPRESSION V25.4 · SANS COLLE", W / 2, 21, 'Mono', 7, MUTED, 'c')
+    t(c, "BOWEN 28 · 1:19 · KIT D'IMPRESSION V25.5 · SANS COLLE", W / 2, 21, 'Mono', 7, MUTED, 'c')
     t(c, f"{page}", W - M, 21, 'Mono', 7, MUTED, 'r')
 
 
 out = os.path.join(KIT, 'FICHE_IMPRESSION.pdf')
-c = canvas.Canvas(out, pagesize=(W, H)); c.setTitle("Bowen 28 – fiche d'impression (kit v25.4 sans colle)"); c.setAuthor("Nexform 3D Marine")
+c = canvas.Canvas(out, pagesize=(W, H)); c.setTitle("Bowen 28 – fiche d'impression (kit v25.5 sans colle)"); c.setAuthor("Nexform 3D Marine")
 # ---------------- page 1
 c.setFillColor(INK); c.rect(0, H - 112, W, 112, fill=1, stroke=0)
 logo(c, M, H - 52, 30, WHITE, FLUO)
 t(c, "FICHE D'IMPRESSION", M, H - 78, 'Exo9', 24, WHITE)
-t(c, "Bowen 28 center console · maquette au 1:19 · kit v25.4, montage sans colle · " + datetime.date(2026, 11, 26).strftime('%d/%m/%Y'), M, H - 96, 'Sans', 9.5, HexColor('#C9CED6'))
+t(c, "Bowen 28 center console · maquette au 1:19 · kit v25.5, montage sans colle · " + datetime.date(2026, 12, 1).strftime('%d/%m/%Y'), M, H - 96, 'Sans', 9.5, HexColor('#C9CED6'))
 main = [p for p in plates if not p['eprouvette']]; epr = [p for p in plates if p['eprouvette']]
 npieces = sum(len(p['inst']) for p in main)
 g_pla = sum(p['grams'] for p in main)
@@ -90,7 +90,7 @@ t(c, "LES PLATEAUX", M, y, 'Mono', 8, MUTED); y -= 8
 cols = [M, M + 34, M + 210, M + 352, W - M]
 c.setStrokeColor(LINE); c.setLineWidth(0.8)
 hy = y - 15
-for x, lab in ((cols[0] + 2, "N°"), (cols[1], "Contenu et fichier 3MF"), (cols[2], "Filament (Bambu Lab)"), (cols[3], "Réglages")):
+for x, lab in ((cols[0] + 2, "N°"), (cols[1], "Contenu et fichier 3MF"), (cols[2], "Filament"), (cols[3], "Réglages")):
     t(c, lab, x, hy + 3, 'SansB', 8, MUTED)
 t(c, "Poids env.", cols[4], hy + 3, 'SansB', 8, MUTED, 'r')
 c.line(M, hy - 4, W - M, hy - 4); y = hy - 4

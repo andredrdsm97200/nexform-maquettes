@@ -12,7 +12,7 @@ from matplotlib import font_manager as fm
 import pieces as P
 
 HERE = ROOT + '/v25'
-KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.4')
+KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.5')
 for f in ('DMSans-400', 'DMSans-700', 'DMMono-500', 'Exo2-800-italic'):
     fm.fontManager.addfont(f'{ROOT}/fonts/{f}.ttf')
 FONT = 'DM Sans'
@@ -23,7 +23,7 @@ A, _ = load_all()
 TM = {e['name']: trimesh.Trimesh(e['V'], e['F'], process=False) for e in A}
 plates = pickle.load(open(os.path.join(HERE, 'kit_plates.pkl'), 'rb'))['plates']
 BED = 256.0
-FIL = {'blanc': 'PLA Matte Ivory White', 'alu': 'PLA Basic Silver', 'noir': 'PLA Matte Charcoal', 'teck': 'PLA Matte Caramel', 'taupe': 'PLA Matte Dark Brown'}
+FIL = {'blanc': 'PLA Matte Ivory White', 'alu': 'PLA Basic Silver', 'noir': 'PLA Matte Charcoal', 'teck': 'PLA Matte Caramel', 'taupe': 'PLA Beige'}
 
 
 def outline(tm, T):
@@ -63,7 +63,7 @@ def draw_plate(p, ax, lg, compact=False):
     ax.text(0, BED + 7, f"P{p['num']:02d}", fontsize=13 if not compact else 11, family='Exo 2', style='italic', weight='heavy', va='bottom')
     ax.text(31 if not compact else 27, BED + 8, p['title'], fontsize=8.6 if not compact else 7.2, family=FONT, weight='bold', va='bottom')
     # legende
-    fil = 'Bambu TPU 90A Black (souple)' if p.get('option') else f"Bambu {FIL[p['color']]}"
+    fil = 'Bambu TPU 90A Black (souple)' if p.get('option') else f"{'SUNLU' if p['color'] == 'taupe' else 'Bambu'} {FIL[p['color']]}"
     sets = [f"{P.COLORS[p['color']][0].split(' (')[0]} · {fil}" if not p.get('option') else f"Noir souple · {fil}",
             f"Couches {str(p['layer']).replace('.', ',')} mm · " + ('supports arborescents « sur le plateau uniquement »' if p['sup'] else 'sans support')
             + (' · bordure 5 mm' if p['brim'] else ''),

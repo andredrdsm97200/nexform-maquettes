@@ -77,32 +77,69 @@ def _cone_dirs(a):
     return out
 
 
-def balayage(piece_r, z_fin, pas=PAS, retrait=FROTTEMENT):
-    """Volume balaye par une piece (deja tournee : elle recule selon +Z) de sa place jusqu'a la cote z_fin.
-    Tranche k : union des sections de la piece sous la cote h_k (retrecies de 'retrait' : frottement tolere),
-    extrudee jusqu'a h_k+1 (exact a 'pas' pres). Renvoie (volume balaye, contour de la piece vue dans l'axe)."""
+def tranches(piece_r, z_haut, pas=PAS, retrait=FROTTEMENT):
+    """Sections d'une piece (deja tournee) tous les 'pas' de sa base a la cote z_haut, retrecies de 'retrait'
+    (frottement tolere). Renvoie (cotes des tranches, epaisseur d'une tranche, table des unions : tab[j][i] est l'union
+    des tranches i a i + 2**j - 1, pour avoir l'union de n'importe quelle suite de tranches en une operation)."""
     bb = piece_r.bounding_box()
-    z0, z1 = bb[2], bb[5]
-    zt = min(z1, z_fin)                               # au-dela de z_fin, inutile de trancher
+    z0 = bb[2]
+    zt = min(bb[5], z_haut)
     n = min(max(1, int(math.ceil((zt - z0) / pas))), 300)
-    hs = z0 + (np.arange(n) + 0.5) * (zt - z0) / n
-    U = CrossSection()
-    blocs, debut, aire, Uc = [], None, -1.0, None
+    dz = (zt - z0) / n
+    hs = z0 + (np.arange(n) + 0.5) * dz
+    S = []
     for h in hs:
         s = piece_r.slice(float(h))
         if retrait > 0 and not s.is_empty():
             s = s.offset(-retrait, JoinType.Miter, 2.0)
-        if not s.is_empty():
-            U = (U + s).simplify(0.005)
-        a = U.area()
-        if debut is None:
-            debut, aire, Uc = h, a, U
-        elif a > aire * 1.01 + 0.2:                   # le contour grossit nettement : on ferme le bloc precedent
-            if aire > 0:
-                blocs.append(Manifold.extrude(Uc, float(h - debut)).translate([0, 0, float(debut)]))
-            debut, aire, Uc = h, a, U
-    if U.area() > 0 and z_fin > debut:
-        blocs.append(Manifold.extrude(U, float(z_fin - debut)).translate([0, 0, float(debut)]))
+        S.append(s)
+    tab, j = [S], 1
+    while (1 << j) <= n:
+        p, m = tab[-1], 1 << (j - 1)
+        tab.append([(p[i] + p[i + m]).simplify(0.005) for i in range(n - (1 << j) + 1)])
+        j += 1
+    return hs, dz, tab
+
+
+def _union(tab, lo, hi):
+    """Union des tranches lo a hi (comprises)."""
+    j = (hi - lo + 1).bit_length() - 1
+    a = tab[j][lo]
+    return a if hi - lo + 1 == (1 << j) else (a + tab[j][hi - (1 << j) + 1]).simplify(0.005)
+
+
+def balayage(piece_r, z_fin, pas=PAS, retrait=FROTTEMENT, tr=None):
+    """Pour voir ou mesurer le chemin d'une piece en 3D (essais ; le controle compte tranche par tranche : _Essai.chemin).
+    Volume balaye par une piece (deja tournee : elle recule selon +Z) de sa place jusqu'a la cote z_fin, soit un
+    recul T = z_fin - le haut de la piece. La tranche k de la piece (cote h_k, epaisseur dz, voir tranches) passe par les
+    cotes h_k a h_k + dz + T : a chaque cote, la section du volume balaye est l'union des tranches qui y passent (exact a
+    'pas' pres) ; les cotes ou cette union ne change pas sont extrudees ensemble. tr : tranches deja calculees.
+    Renvoie (volume balaye, contour de la piece vue dans l'axe)."""
+    bb = piece_r.bounding_box()
+    zt = min(bb[5], z_fin)
+    hs, dz, tab = tranches(piece_r, zt, pas, retrait) if tr is None else tr
+    n = len(hs)
+    U = _union(tab, 0, n - 1)
+    T = max(0.0, z_fin - zt)
+    sorties = hs + dz + T                             # cote ou chaque tranche a fini de passer
+    cotes = np.unique(np.r_[hs, sorties[sorties < z_fin], z_fin])
+    cotes = cotes[cotes <= z_fin]
+    blocs, debut, Wb, aire = [], None, None, 0.0
+    for a, b in zip(cotes[:-1], cotes[1:]):
+        if b - a < 1e-6:
+            continue
+        m = 0.5 * (a + b)
+        hi = int(np.searchsorted(hs, m, 'right')) - 1
+        lo = int(np.searchsorted(sorties, m, 'right'))
+        W = _union(tab, lo, hi) if lo <= hi else CrossSection()
+        aw = W.area()
+        if Wb is not None and abs(aw - aire) <= 1e-3 and (Wb + W).area() <= aire + 1e-3:
+            continue                                  # meme section : le bloc continue
+        if Wb is not None and aire > 0:
+            blocs.append(Manifold.extrude(Wb, float(a - debut)).translate([0, 0, float(debut)]))
+        debut, Wb, aire = a, W, aw
+    if Wb is not None and aire > 0 and z_fin > debut:
+        blocs.append(Manifold.extrude(Wb, float(z_fin - debut)).translate([0, 0, float(debut)]))
     return (Manifold.batch_boolean(blocs, OpType.Add) if blocs else Manifold()), U
 
 
@@ -122,7 +159,8 @@ class _Essai:
             if q[5] < self.z0 - 1 or q[2] > zmax or q[0] > b[3] + m or q[3] < b[0] - m or q[1] > b[4] + m or q[4] < b[1] - m:
                 continue
             self.obs.append((nom, o.transform(self.R)))
-        self._U = None
+        self._tr = None                                # tranches de la piece (voir tranches)
+        self._prox = None                              # obstacles que sa silhouette tiree touche (voir _proches)
 
     def _contact(self, M):
         if M.is_empty() or not self.obs:
@@ -135,16 +173,75 @@ class _Essai:
             tot += v
         return tot, qui
 
+    def _tranches(self):
+        if self._tr is None:
+            self._tr = tranches(self.p, self.z1)
+        return self._tr
+
+    def silhouette(self):
+        """Contour de la piece vue dans l'axe de la pose (sections retrecies du frottement tolere)."""
+        hs, dz, tab = self._tranches()
+        return _union(tab, 0, len(hs) - 1)
+
+    def _proches(self, z_fin):
+        """Les obstacles que la silhouette de la piece, tiree jusqu'a la cote z_fin (au moins sa hauteur + COURSE_PLUS
+        au-dessus d'elle), touche, avec les cotes ou elle les touche : les autres ne sont sur aucun de ses chemins."""
+        if self._prox is None or z_fin > self._prox[0]:
+            hs, dz, tab = self._tranches()
+            zmax = max(z_fin, self.z1 + self.haut + COURSE_PLUS)
+            sil = Manifold.extrude(self.silhouette(), float(zmax - self.z0)).translate([0, 0, float(self.z0)])
+            prox = []
+            for nom, o in self.obs:
+                c = sil ^ o
+                if c.volume() > 1e-4:
+                    b = c.bounding_box()
+                    prox.append((nom, o, b[2] - dz, b[5] + dz, {}))
+            self._prox = (zmax, prox)
+        return self._prox[1]
+
     def chemin(self, L):
-        """Volume touche quand la piece recule de L."""
-        S, self._U = balayage(self.p, self.z1 + L)
-        return self._contact(S)
+        """Volume touche quand la piece recule de L. A chaque cote z (tous les 'pas'), la piece en mouvement occupe
+        l'union des tranches qui passent par z pendant le recul (la tranche k, de cote h_k, passe par les cotes
+        h_k - pas/2 a h_k + pas/2 + L) ; on additionne, cote par cote, ce que cette union a en commun avec la section
+        de chaque obstacle proche (exact a 'pas' pres).
+        (Avant le 27 novembre 2026, le volume balaye etait construit en 3D comme si la piece reculait sans fin, la section
+        a la cote z etant l'union de toutes les tranches sous z, par blocs qui ne se fermaient que si cette union
+        grossissait de plus de 1 % + 0,2 mm2 : une matiere posee devant une nervure, qui s'en eloigne en reculant,
+        semblait la traverser, et une piece longue et courbe, plus haute que large dans le sens de la pose (coussin de
+        plat-bord d'un seul tenant), semblait balayer toute sa silhouette jusqu'en haut de sa course et toucher ce
+        qu'elle ne touche pas. Le calcul en 2D donne les memes verdicts que le volume balaye exact, 50 fois plus vite.)"""
+        hs, dz, tab = self._tranches()
+        n, z_fin = len(hs), self.z1 + L
+        prox = self._proches(z_fin)
+        vols = [0.0] * len(prox)
+        m = 0
+        while prox:
+            bas = self.z0 + m * dz
+            if bas >= z_fin - 1e-9:
+                break
+            ep = min(dz, z_fin - bas)                  # la derniere tranche de cote peut etre plus mince
+            zm = bas + 0.5 * ep
+            lo = max(0, int(math.ceil((zm - self.z0 - L) / dz - 1 - 1e-9)))
+            hi = min(n - 1, int(math.floor((zm - self.z0) / dz + 1e-9)))
+            W = None
+            for i, (nom, o, c0, c1, cache) in enumerate(prox):
+                if lo > hi or not c0 <= zm <= c1:
+                    continue
+                cle = round(zm, 6)
+                if cle not in cache:
+                    cache[cle] = o.slice(float(zm))
+                if cache[cle].is_empty():
+                    continue
+                if W is None:
+                    W = _union(tab, lo, hi)
+                vols[i] += (W ^ cache[cle]).area() * ep
+            m += 1
+        qui = [(nom, round(v, 2)) for (nom, *_), v in zip(prox, vols) if v > SEUIL]
+        return float(sum(vols)), qui
 
     def cheminee(self):
         """Volume dans la cheminee du doigt."""
-        if self._U is None:
-            _, self._U = balayage(self.p, self.z1 + 0.1, retrait=0.0)
-        ring = self._U.offset(MARGE_DOIGT, JoinType.Round, 2.0, 24)
+        ring = self.silhouette().offset(MARGE_DOIGT, JoinType.Round, 2.0, 24)
         D = Manifold.extrude(ring, float(HAUTEUR_DOIGT - DEPART_MARGE)).translate([0, 0, float(self.z1 + DEPART_MARGE)])
         return self._contact(D)
 
@@ -232,10 +329,11 @@ SERRAGE_MIN = 0.05    # mm3 : les cotes de la piece imprimee touchent bien la pi
 SERRAGE_MAX = 5.0     # mm3 : ... sans la traverser
 
 
-def controle_maintien(nominale, serree, autres, axe, bas=None):
+def controle_maintien(nominale, serree, autres, axe, bas=None, libres=()):
     """nominale : la piece de la maquette assemblee ; serree : la piece imprimee (avec ses cotes) a la meme place ;
     autres : {nom: Manifold} des pieces qui la recoivent ; axe : sens de la pose ; bas : direction de la pesanteur
-    (le jeu a moins de 45 degres du bas est ignore : le poids de la piece la tient dans ce sens).
+    (le jeu a moins de 45 degres du bas est ignore : le poids de la piece la tient dans ce sens) ; libres : autres
+    directions ou le jeu est admis (a moins de 45 degres), la raison ecrite par l'appelant.
     Renvoie (ok, serrage en mm3, directions ou le jeu depasse JEU_MAX)."""
     bb = np.array(serree.bounding_box())
     proches = [m for m in autres.values()
@@ -250,6 +348,8 @@ def controle_maintien(nominale, serree, autres, axe, bas=None):
         ang = 2 * math.pi * k / 8
         d = R.T @ np.array([math.cos(ang) * JEU_MAX, math.sin(ang) * JEU_MAX, 0.0])
         if bas is not None and d @ np.asarray(bas, float) > JEU_MAX * math.cos(math.radians(45)):
+            continue
+        if any(d @ (np.asarray(u, float) / np.linalg.norm(u)) > JEU_MAX * math.cos(math.radians(45)) + 1e-9 for u in libres):
             continue
         if (nominale.translate(d.tolist()) ^ O).volume() <= SEUIL:
             trop.append(f"{k * 45} deg")

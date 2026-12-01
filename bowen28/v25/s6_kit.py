@@ -1,4 +1,4 @@
-"""Kit d'impression complet v25.4 (sans colle) : STL par couleur, plateaux equilibres (3MF), listes.
+"""Kit d'impression complet v25.5 (sans colle) : STL par couleur, plateaux equilibres (3MF), listes.
 Entrees (dossier v25) : pieces.pkl (pieces reconstruites), coussins_v25.pkl, coques_v25.pkl (coques + cles), eprouvette.pkl."""
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))   # dossier bowen28 du depot
@@ -8,7 +8,7 @@ import numpy as np, trimesh
 import pieces as P, stl_packages as SP
 
 HERE = ROOT + '/v25'
-KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.4')
+KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.5')
 VERSION = '24'
 BED, S, GAP = 256.0, 240.0, 5.0            # plateau A1 256 x 256 ; zone de pose 240 x 240 centree (marge 8 mm)
 
@@ -26,7 +26,7 @@ for e in A:
 assert len(E) == len(A)
 
 SUP = {'coque_arriere', 'coque_avant', 'bloc_moteur', 'helice'}   # v25.3 : petits supports caches (moteur25.py)
-COLOR_DIR = {'blanc': '1_blanc', 'alu': '2_alu', 'noir': '3_noir', 'teck': '4_teck', 'taupe': '5_taupe'}
+COLOR_DIR = {'blanc': '1_blanc', 'alu': '2_alu', 'noir': '3_noir', 'teck': '4_teck', 'taupe': '5_beige'}   # taupe : cle historique des coussins (v25.5 : beige SUNLU)
 LAYER = {'noir': 0.08}
 GROUPS = [
     dict(key='eprouvette', color='blanc', title="Éprouvette de réglage : à imprimer en premier", names={e['name'] for e in EPR}, num=0),
@@ -150,7 +150,7 @@ for n, e in E.items():
 # 3MF par plateau
 pdir = os.path.join(KIT, 'plateaux_3mf'); os.makedirs(pdir)
 slug = {'eprouvette': 'eprouvette_reglage', 'coque_arriere': 'coque_arriere', 'coque_avant': 'coque_avant', 'blanc': 'blanc_moteurs_et_petites_pieces',
-        'alu': 'alu_taud_et_petites_pieces', 'embases': 'alu_moteurs', 'noir': 'noir', 'toit': 'noir_toit_taud', 'teck': 'teck_volant', 'taupe': 'taupe_coussins', 'socle': 'noir_socle'}
+        'alu': 'alu_taud_et_petites_pieces', 'embases': 'alu_moteurs', 'noir': 'noir', 'toit': 'noir_toit_taud', 'teck': 'teck_volant', 'taupe': 'beige_coussins', 'socle': 'noir_socle'}
 seen = collections.Counter()
 for num, p in enumerate(plates, 0):
     p['num'] = num; seen[p['key']] += 1

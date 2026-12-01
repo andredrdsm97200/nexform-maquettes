@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Noms affiches des pieces (kit v25.4 sans colle)."""
+"""Noms affiches des pieces (kit v25.5 sans colle)."""
 NICE = {
     "coque_arriere": "coque arrière", "coque_avant": "coque avant", "capot_moteur": "capot moteur (blanc)",
     "jupe_moteur": "jupe arrière du moteur (blanche)", "flap": "flap", "verin_flap": "vérin de flap",
@@ -31,6 +31,7 @@ NICE.update({
     "filet_noir_tableau_babord": "bande noire du tableau bâbord", "filet_noir_tableau_tribord": "bande noire du tableau tribord",
     "eprouvette_A": "éprouvette A (bloc à tenons)", "eprouvette_B": "éprouvette B (bloc à logements)",
     "eprouvette_C": "éprouvette C (plaquette)", "eprouvette_cle": "éprouvette : clé de jonction",
+    "coussin_plat_bord_babord": "coussin de plat-bord bâbord", "coussin_plat_bord_tribord": "coussin de plat-bord tribord",
 })
 
 

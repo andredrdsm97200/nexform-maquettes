@@ -1,16 +1,16 @@
-"""LISEZMOI du kit v25.4 (sans colle) : contenu, plateaux, reglages, principe d'emboitement, changements, pieces par plateau."""
+"""LISEZMOI du kit v25.5 (sans colle) : contenu, plateaux, reglages, principe d'emboitement, changements, pieces par plateau."""
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))   # dossier bowen28 du depot
 import os, json, collections, re, textwrap
 HERE = ROOT + '/v25'
-KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.4')
+KIT = os.path.join(HERE, 'kit', 'Bowen28_kit_impression_v25.5')
 meta = json.load(open(os.path.join(HERE, 'kit_meta.json')))
 plates, pieces = meta['plates'], meta['pieces']
 import sys; sys.path.insert(0, HERE)
 from noms25 import nice
-FIL = {'blanc': 'PLA Matte Ivory White', 'alu': 'PLA Basic Silver', 'noir': 'PLA Matte Charcoal', 'teck': 'PLA Matte Caramel', 'taupe': 'PLA Matte Dark Brown'}
-CN = {'blanc': 'Blanc cassé', 'alu': 'Gris alu', 'noir': 'Noir', 'teck': 'Teck', 'taupe': 'Taupe'}
-DIRS = {'blanc': '1_blanc', 'alu': '2_alu', 'noir': '3_noir', 'teck': '4_teck', 'taupe': '5_taupe'}
+FIL = {'blanc': 'PLA Matte Ivory White', 'alu': 'PLA Basic Silver', 'noir': 'PLA Matte Charcoal', 'teck': 'PLA Matte Caramel', 'taupe': 'PLA Beige'}
+CN = {'blanc': 'Blanc cassé', 'alu': 'Gris alu', 'noir': 'Noir', 'teck': 'Teck', 'taupe': 'Beige'}   # taupe : cle historique des coussins (v25.5 : beige SUNLU)
+DIRS = {'blanc': '1_blanc', 'alu': '2_alu', 'noir': '3_noir', 'teck': '4_teck', 'taupe': '5_beige'}
 
 
 def nb(t): return re.sub(r" ([:;?!»])", " \\1", t).replace("« ", "« ")
@@ -21,14 +21,14 @@ def g(x): return f"{int(round(x / 5.0) * 5)}\u00a0g" if x >= 10 else f"{max(1, r
 main = [p for p in plates if not p['eprouvette']]; epr = [p for p in plates if p['eprouvette']]
 n_main = sum(len(p['inst']) for p in main); n_epr = sum(len(p['inst']) for p in epr)
 L = []
-title = "BOWEN 28 AU 1:19 – KIT D'IMPRESSION v25.4, MONTAGE SANS COLLE"
+title = "BOWEN 28 AU 1:19 – KIT D'IMPRESSION v25.5, MONTAGE SANS COLLE"
 L += [title, "=" * len(title), ""]
 L += wrap(f"Tout ce qu'il faut pour imprimer la maquette : {n_main} pièces réparties sur {len(main)} plateaux, une seule couleur de "
           f"filament par plateau, plus l'éprouvette de réglage P00 ({n_epr} petites pièces) à imprimer en premier. La maquette "
           "s'assemble entièrement par emboîtement, comme des Lego : ni colle, ni goupille, ni toile, uniquement du PLA ou du PLA+. "
           "Ce kit remplace le kit v23.1 : n'utilise plus ses fichiers, tout est ici.")
 L += ["", "CONTENU", "-------",
-      "Bowen28_kit_impression_v25.4/",
+      "Bowen28_kit_impression_v25.5/",
       "├── LISEZMOI.txt              ce fichier",
       "├── FICHE_IMPRESSION.pdf      la fiche à remettre à l'imprimeur : plateaux, réglages, éprouvette, aperçus",
       f"├── plateaux_3mf/             {len(plates)} fichiers 3MF (P00 à P{len(plates) - 1:02d}), pièces orientées et disposées sur le plateau de 256 mm",
@@ -44,20 +44,20 @@ for n, p in pieces.items():
 cols = ['blanc', 'alu', 'noir', 'teck', 'taupe']
 for k, c in enumerate(cols):
     L.append(f"│   {'└' if k == len(cols) - 1 else '├'}── {DIRS[c] + '/':20s}{cnt[c][0]:2d} fichiers, {cnt[c][1]:2d} impressions")
-L.append("└── notice_de_montage_v25.4.pdf la notice illustrée, sans colle")
+L.append("└── notice_de_montage_v25.5.pdf la notice illustrée, sans colle")
 L += [""]
 L += wrap("« _x2 », « _x3 » ou « _x4 » à la fin d'un nom de STL = imprimer la pièce 2, 3 ou 4 fois. Les plateaux 3MF "
           "contiennent déjà le bon nombre d'exemplaires.")
 L += ["", "LES PLATEAUX", "------------"]
 L.append(f"{'N°':4s}{'Fichier':44s}{'Filament':34s}{'Pièces':>7s}  {'Supports':10s}{'Couches':>8s}{'Poids env.':>12s}")
 for p in plates:
-    fil = f"Bambu {FIL[p['color']]}"
+    fil = f"{'SUNLU' if p['color'] == 'taupe' else 'Bambu'} {FIL[p['color']]}"
     L.append(f"P{p['num']:02d} {p['file']:44s}{fil:34s}{len(p['inst']):7d}  {'oui' if p['sup'] else 'non':10s}"
              f"{str(p['layer']).replace('.', ',') + ' mm':>8s}{g(p['grams']):>12s}")
 tot = sum(p['grams'] for p in main)
 L += [""] + wrap(f"Environ {g(tot)} de PLA hors supports (le trancheur donne le chiffre exact) : blanc {g(sum(p['grams'] for p in main if p['color'] == 'blanc'))}, "
                  f"gris alu {g(sum(p['grams'] for p in main if p['color'] == 'alu'))}, noir {g(sum(p['grams'] for p in main if p['color'] == 'noir'))}, "
-                 f"teck {g(sum(p['grams'] for p in main if p['color'] == 'teck'))}, taupe {g(sum(p['grams'] for p in main if p['color'] == 'taupe'))}. "
+                 f"teck {g(sum(p['grams'] for p in main if p['color'] == 'teck'))}, beige {g(sum(p['grams'] for p in main if p['color'] == 'taupe'))}. "
                  "Une bobine de chaque couleur suffit largement.")
 L += ["", "COMMENCE PAR L'ÉPROUVETTE (P00)", "-------------------------------"]
 for t_ in ["4 petites pièces blanches, environ 15 minutes, avec les mêmes réglages que le kit. Elles reprennent les 4 emboîtements "
@@ -90,16 +90,35 @@ for t_ in ["PLA ou PLA+ uniquement, buse 0,4 mm, 3 périmètres, remplissage gyr
     L += wrap(t_, "- ", "  ")
 L += ["", "LE PRINCIPE D'EMBOÎTEMENT", "-------------------------"]
 for t_ in ["Un seul jeu pour tous les tenons, clés et logements : 0,1 mm par côté. Les pièces entrent à la main avec un léger "
-           "effort et tiennent seules. Les fentes des coussins gardent 0,12 mm pour s'enfiler sans forcer sur les nervures.",
+           "effort et tiennent seules. Les fentes des coussins gardent 0,12 mm pour s'enfiler sans forcer sur les nervures ; "
+           "celles des 2 coussins de plat-bord ont 0,1 mm et une fine côte de chaque côté : ils se clipsent.",
            "Tenons ronds (2 mm, ou 1,4 mm pour les petites pièces) quand ils s'impriment debout ; tenons en losange quand ils "
            "s'impriment couchés : leurs faces à 45° tiennent sans support, comme le toit de leur logement.",
            "Les 2 moitiés de coque : 3 tenons losange de 3 mm guident la coque avant, puis 4 clés en forme d'os s'enfoncent "
            "par le dessus et tirent les 2 faces l'une contre l'autre (2 dans les plats-bords, 2 dans le plancher).",
-           "Les coussins s'enfilent sur les nervures blanches de la coque ou se posent sur des tenons : la pesanteur les tient.",
+           "Les coussins s'enfilent sur les nervures blanches de la coque ou se posent sur des tenons : la pesanteur les tient. "
+           "Seuls les 2 coussins de plat-bord, accrochés à la paroi, tiennent par leurs côtes (12 chacun).",
            "Les petites pièces que leur poids ne tient pas (les 2 écrans, la manette, le tableau d'interrupteurs, la pompe du "
            "volant, la barre de la console, l'embase et l'hélice des moteurs) ont en plus de fines côtes sur leur emboîtement : "
            "elles serrent en fin de course, "
            "pousse-les franchement jusqu'au bout. Elles tiennent alors seules, quelle que soit l'imprimante."]:
+    L += wrap(t_, "- ", "  ")
+L += ["", "CE QUI CHANGE DEPUIS LA v25.4", "-----------------------------"]
+for t_ in ["Coussins de plat-bord d'un seul tenant : un coussin par côté au lieu de 3, 18 cm de long (plateau P09). La "
+           "courbe est continue, on ne voit plus de joint entre morceaux.",
+           "Ils descendent jusqu'au bas des bandes blanches, là où elles rejoignent la paroi, et reprennent leur arrondi : le "
+           "devant du coussin est relevé sur les nervures de la coque telle qu'elle s'imprime, les bandes blanches affleurent "
+           "sur toute la hauteur et le dos suit la paroi à 0,1 mm, sans jour.",
+           "Ils se clipsent : chaque bande blanche entre dans sa fente, et une fine côte de chaque côté (12 par coussin) les "
+           "tient sans colle. Présente le coussin bien en face de la paroi, puis pousse-le droit dessus, sur toute sa longueur.",
+           "Ils s'impriment à l'envers, posés sur leur dessus aplani (0,25 mm au plus), sans support. Une rainure au dos "
+           "laisse passer la ficelle des pare-battages ; les crochets s'accrochent comme avant.",
+           "Coussins, fauteuils, boudins, dos du dossier et SeaDek passent du taupe au beige (SUNLU PLA Beige).",
+           "Coque déjà imprimée : rien ne change. À tribord, au coude de la 2e paire de bandes blanches, la nervure a une "
+           "petite bosse (moins de 1 mm) que le coussin contourne : un coup de cutter l'enlève si elle se voit.",
+           "Si la v25.4 est déjà imprimée : imprime seulement le plateau P09 (beige) ; tout le reste est identique.",
+           f"La v25.5 compte {n_main} pièces sur {len(main)} plateaux, plus l'éprouvette : 4 de moins que la v25.4 (2 coussins "
+           "de plat-bord au lieu de 6)."]:
     L += wrap(t_, "- ", "  ")
 L += ["", "CE QUI CHANGE DEPUIS LA v25.3", "-----------------------------"]
 for t_ in ["Socle d'un seul morceau, noir (plateau P10) : les 2 berceaux alu sont reliés par une poutre qui passe 6 mm sous la "
@@ -112,7 +131,7 @@ for t_ in ["Socle d'un seul morceau, noir (plateau P10) : les 2 berceaux alu son
            "de plat-bord s'impriment debout, sur leur dessous aplani, sans support.",
            "Si la v25.3 est déjà imprimée sauf les coussins et les SeaDek : imprime P09 (taupe), P08 (le volant, s'il n'est "
            "pas déjà fait) et P10 (le socle). Les 2 berceaux alu de la v25.3 ne servent plus ; tout le reste est identique.",
-           f"La v25.4 compte {n_main} pièces sur {len(main)} plateaux, plus l'éprouvette : une de moins que la v25.3 (un socle "
+           "La v25.4 comptait 104 pièces sur 10 plateaux, plus l'éprouvette : une de moins que la v25.3 (un socle "
            "au lieu de 2 berceaux)."]:
     L += wrap(t_, "- ", "  ")
 L += ["", "CE QUI CHANGE DEPUIS LA v25.2", "-----------------------------"]

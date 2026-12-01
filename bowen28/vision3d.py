@@ -23,19 +23,23 @@ sys.path.insert(0, ROOT); sys.path.insert(0, ROOT + '/v25')
 from noms25 import nice
 
 OUT = ROOT + '/sorties/vision3d'
-VERSION, VERSION_ID = 'v25.4', 'v25_4'
+VERSION, VERSION_ID = 'v25.5', 'v25_5'
 ALLEGER = {}             # part des faces retirees par piece : aucune (la vue doit montrer la maquette telle qu'imprimee)
 COULEURS = {
     'blanc': {'nom': 'Blanc cassé', 'hex': '#F2EFE6', 'rendu': '#EDEAE2', 'rugosite': 0.65},
     'alu': {'nom': 'Gris alu', 'hex': '#B8BEC4', 'rendu': '#AEB5BC', 'rugosite': 0.4},
     'noir': {'nom': 'Noir', 'hex': '#26272B', 'rendu': '#26272B', 'rugosite': 0.5},
     'teck': {'nom': 'Teck', 'hex': '#C29A6A', 'rendu': '#B88F5F', 'rugosite': 0.7},
-    'taupe': {'nom': 'Taupe', 'hex': '#8C7A6B', 'rendu': '#857364', 'rugosite': 0.8},
+    'taupe': {'nom': 'Beige (SUNLU)', 'hex': '#C9B29B', 'rendu': '#C2AA91', 'rugosite': 0.8},   # cle historique des coussins
 }
 OFFS = json.load(open(ROOT + '/donnees/eclate.json'))
 LETTRES = '#6A6E76'      # teinte d'affichage des lettres du socle : imprimees, elles sont noires comme lui (relief de 0,8 mm)
 VUES = [['3/4 avant', [1, 0.42, 0.95]], ['Profil', [0, 0.05, 1]], ['Dessus', [-0.02, 1, 0]], ['Arrière', [-1, 0.5, -0.85]],
-        ['Nom', [0.0, 0.22, 1.0], ['socle']]]   # le flanc tribord du socle, de face : le nom et le logo de pres
+        ['Nom', [0.0, 0.22, 1.0], ['socle']],   # le flanc tribord du socle, de face : le nom et le logo de pres
+        # v25.5 : chaque coussin de plat-bord vu depuis l'avant du cockpit, cote oppose (la vue a valider ; plus haut,
+        # le toit du T-top cache tout)
+        ['Coussin bâbord', [0.4, 0.45, 1.0], ['coussin_plat_bord_babord']],
+        ['Coussin tribord', [0.4, 0.45, -1.0], ['coussin_plat_bord_tribord']]]
 
 
 def ecart(n, V):
@@ -48,6 +52,7 @@ def ecart(n, V):
         return list(base + {'bloc_moteur': (0, 0, 0), 'embase_moteur': (0, -14, 0), 'helice': (-18, -14, 0), 'cheville_capot': (0, 14, 0)}[name])
     if name == 'pare_battage': return [0.0, 4.0, 12.0 * z]
     if name == 'crochet_pare_battage': return [0.0, 2.0, -7.0 * z]
+    if name.startswith('coussin_plat_bord_'): return [0.0, 0.0, -10.0 * z]   # v25.5 : un seul coussin par cote, tire vers le cockpit
     if n in OFFS: return OFFS[n]
     for seg in ('arriere', 'avant', 'tableau'):
         for j, sd in enumerate(('babord', 'tribord')):
@@ -118,25 +123,29 @@ def config(n_pieces, n_couleurs, allV):
     date = datetime.date.today().strftime('%d/%m/%Y')
     return {
         "titre": "Bowen 28 · KANPAÏ 2.O", "sous_titre": "Center console de 8,50 m · maquette au 1:19",
-        "statut": f"À valider · {VERSION}", "version": f"Version 25.4 ({date})", "version_id": VERSION_ID,
+        "statut": f"À valider · {VERSION}", "version": f"Version 25.5 ({date})", "version_id": VERSION_ID,
         "modele": "m/bowen28.json", "socle": ["socle"], "eclate": 1.0, "vues": VUES,
-        "exemple": "Par exemple : un jour entre deux pièces, une couleur à changer, une pièce à déplacer…",
+        "exemple": "Par exemple : la taille d'une fenêtre, une couleur, un coussin à reprendre…",
         "couleurs": COULEURS,
         "chiffres": [["1:19", "échelle de la maquette"], [f"{ext[0] / 10:.0f} cm".replace('.', ','), "de long, moteurs compris"],
                      [f"{ext[1] / 10:.0f} cm".replace('.', ','), "de haut, sur son socle"], [str(n_pieces), f"pièces, en {n_couleurs} couleurs"]],
         "points": [
-            {"t": "Coussins de plat-bord ajustés à la paroi", "d": "Leur face côté coque suit maintenant la courbe du cockpit, à 0,1 mm, des 2 côtés : plus de jour entre le coussin 3 et la coque (jusqu'à 1,7 mm avant). La coque ne change pas ; les 6 coussins de plat-bord s'impriment debout, sans support."},
-            {"t": "SeaDek en taupe", "d": "Les 11 tapis SeaDek (pointe avant, plats-bords, passage arrière) passent en taupe, comme les coussins. Le volant reste en teck."},
-            {"t": "Socle validé : KANPAÏ 2.O", "d": "Avec la lettre O, comme tu l'écris (dans la police Nexform, le O et le zéro se ressemblent presque). Fichier d'impression P10 envoyé le 26 novembre. Bouton « Nom » pour le voir de près."},
-            {"t": "Lettres en relief, sur les 2 flancs", "d": "0,8 mm de relief, sur les flancs inclinés de la poutre ; chacun se lit de gauche à droite. Imprimées, elles sont noires comme le socle et ressortent par la lumière ; à l'écran, elles sont éclaircies pour qu'on les lise."},
+            {"t": "Un seul coussin de plat-bord par côté", "d": "D'un seul tenant sur 18 cm : la courbe est continue, on ne voit plus de joints entre morceaux."},
+            {"t": "Il descend jusqu'à la paroi", "d": "Le bas du coussin s'arrête là où les bandes blanches touchent la paroi (tes traits violets), des 2 côtés : le bout des nervures ne dépasse plus sous le coussin, et il n'y a plus de jour entre le coussin et la coque."},
+            {"t": "Le même arrondi que le blanc", "d": "Le devant du coussin est relevé sur les nervures déjà imprimées : il reprend leur courbe du haut jusqu'à l'arrondi du bas, et les bandes blanches affleurent sur toute la hauteur. Les petits défauts des nervures sont gommés et les angles adoucis, pour une courbe douce."},
+            {"t": "Il se clipse", "d": "Chaque bande blanche entre dans sa fente, ajustée à 0,1 mm, avec une petite côte d'écrasement de chaque côté (12 par coussin) : il se clipse sur les nervures et tient sans colle. Son dos suit la paroi à 0,1 mm."},
+            {"t": "Impression à l'envers", "d": "Il s'imprime posé sur son dessus, rendu plat (0,25 mm d'écart au plus avec l'ancien dessus, invisible) : sans support, et le dessus sort lisse du plateau."},
+            {"t": "Pare-battages", "d": "Ils s'accrochent toujours : le crochet passe sous le coussin au-dessus des 2 anneaux, et une rainure au dos laisse passer la ficelle jusqu'au plat-bord."},
+            {"t": "Un défaut de la coque", "d": "À tribord, au coude de la 2e paire de bandes, la nervure imprimée a une petite bosse (moins de 1 mm) : le coussin la contourne. Un coup de cutter l'enlève si tu la vois."},
+            {"t": "Coussins et SeaDek en beige", "d": "La couleur de ta bobine SUNLU (beige) pour tous les coussins, les fauteuils, les boudins, le dos du dossier et les 11 SeaDek. Le volant reste en teck."},
+            {"t": "Déjà imprimé", "d": "La coque, le socle et les autres pièces ne changent pas : seules les pièces beiges (coussins et SeaDek) sont à imprimer."},
         ],
-        "changements": {"titre": "Ce qui change en v25.4", "items": [
-            {"t": "Socle d'un seul morceau", "d": "Les 2 berceaux gris deviennent un socle noir d'une pièce : ils sont reliés par une poutre qui passe 6 mm sous la quille."},
-            {"t": "KANPAÏ 2.O et Nexform 3D Marine", "d": "Le nom du bateau et le logo Nexform en relief, sur chaque flanc de la poutre."},
-            {"t": "SeaDek en taupe", "d": "Les tapis SeaDek quittent le teck pour le taupe des coussins."},
-            {"t": "Coussins de plat-bord ajustés à la paroi", "d": "Ils suivent la paroi courbe du cockpit au jeu de 0,1 mm, des 2 côtés, et s'impriment debout."},
+        "changements": {"titre": "Ce qui change en v25.5", "items": [
+            {"t": "Coussins de plat-bord", "d": "Un seul coussin par côté au lieu de 3 ; il descend jusqu'au bas des bandes blanches avec leur arrondi ; il se clipse sur les nervures ; impression à l'envers sur son dessus ; rainure au dos pour la ficelle des pare-battages."},
+            {"t": "Couleur des coussins", "d": "Beige SUNLU au lieu du taupe, pour les coussins, les fauteuils, les boudins, le dos du dossier et les SeaDek."},
+            {"t": "Rappel v25.4", "d": "Socle noir d'un seul morceau avec KANPAÏ 2.O et Nexform 3D Marine ; coussins de plat-bord ajustés à la paroi courbe."},
         ]},
-        "pied": ["Programme : dépôt nexform-maquettes, dossier bowen28 (socle : v25/socle25.py).",
+        "pied": ["Programme : dépôt nexform-maquettes, dossier bowen28 (coussins de plat-bord : v25/combler25.py).",
                  "Les fichiers d'impression, la notice de montage et la place dans la marina Nexform viennent après la validation de cette version.",
                  "Nexform 3D Marine."],
     }

@@ -30,6 +30,8 @@ for n, (V, F) in V23.items():
             'cheville_capot': (0.0, 14.0, 0.0)}[name]
     if name == 'pare_battage':                                   # v25.2 : ecartes du flanc, vers l'exterieur (vue de dessus)
         ex = np.array([0.0, 4.0, 12.0 * np.sign(np.asarray(V)[:, 2].mean())])
+    if name.startswith('coussin_plat_bord_'):                   # v25.5 : un seul coussin par cote, tire vers le cockpit
+        ex = np.array([0.0, 0.0, -10.0 * np.sign(np.asarray(V)[:, 2].mean())])
     if name == 'crochet_pare_battage':                           # v25.2 : tires vers le cockpit, cote tribord seulement
         ex = np.array([0.0, 2.0, -7.0]) if np.asarray(V)[:, 2].mean() > 0 else np.zeros(3)   # (babord : cache par la paroi)
     data.append((name, col, int(k), trimesh.Trimesh(conv(np.asarray(V, float)), F, process=False), (ex[0], -ex[2], ex[1])))

@@ -1,7 +1,12 @@
-# Bowen 28 au 1:19 – kit d'impression v25.4, montage sans colle
+# Bowen 28 au 1:19 – kit d'impression v25.5, montage sans colle
 
 `./construire.sh` reconstruit tout le kit (`./construire.sh --notice` ajoute la notice illustrée).
-Résultat : `Bowen28_kit_impression_v25.4.zip` (104 pièces sur 10 plateaux + l'éprouvette P00, environ 830 g de PLA).
+Résultat : `Bowen28_kit_impression_v25.5.zip` (100 pièces sur 10 plateaux + l'éprouvette P00, environ 830 g de PLA).
+
+**v25.5** (livrée le 1er décembre 2026) : un seul coussin de plat-bord par côté, d'un seul tenant, dessiné sur les
+nervures de la coque déjà imprimée : il descend jusqu'au bout des bandes blanches avec leur arrondi, son dos suit la
+paroi à 0,1 mm, il se clipse (12 côtes) et s'imprime à l'envers sur son dessus aplani (`v25/combler25.py`,
+[ligne de conduite](../LIGNE_DE_CONDUITE.md), règle 3) ; coussins, fauteuils, boudins et SeaDek en beige SUNLU (P09).
 
 **v25.4** (livrée le 26 novembre 2026) : socle d'un seul morceau, noir, avec KANPAÏ 2.O et Nexform 3D Marine
 (P10) ; SeaDek en taupe avec les coussins (P09), le plateau teck ne garde que le volant (P08) ; les 6 coussins de
@@ -28,8 +33,8 @@ et la place dans la marina Nexform viennent ensuite.
 | `v25/moteur25.py` | v25.3 : la partie grise de chaque moteur en 3 pièces imprimées à plat (bloc, embase, hélice) et la cheville du capot |
 | `v25/socle25.py` | v25.4 : le socle d'un seul morceau (les 2 berceaux reliés par une poutre), noir, le nom du bateau en Exo 2 Black italique et le logo Nexform en relief de 0,8 mm sur les 2 flancs ; seul sur le plateau P10 |
 | `vision3d.py`, `vision3d.html` | La vision 3D à faire valider par André (page, modèle, carnet de demandes) |
-| `v25/s4_coussins.py` | Les 20 coussins, recalés sur les coques |
-| `v25/combler25.py` | v25.4 : les coussins de plat-bord avancés jusqu'à 0,1 mm de la paroi courbe (sans toucher la coque déjà imprimée), sans gêner leur pose, et posés debout pour l'impression |
+| `v25/s4_coussins.py` | Les 16 coussins, recalés sur les coques ; contrôle de la règle 3 (les coussins de plat-bord épousent la coque imprimée) |
+| `v25/combler25.py` | v25.5 : les 2 coussins de plat-bord (un par côté), dessinés sur les nervures de la coque imprimée (carte de saillie vue de l'axe) : même arrondi que les bandes blanches, jusqu'à leur bout, dos à 0,1 mm de la paroi, côtes de clipsage, impression à l'envers ; fonction `affleurement` : le contrôle de la règle 3 |
 | `v25/s3_assemblage.py` | La maquette assemblée, avec contrôle de tous les chevauchements |
 | `v25/s3b_chemins.py` | Les chemins de pose ([ligne de conduite](../LIGNE_DE_CONDUITE.md), règle 1) : chaque pièce se pose sans obstacle, dans l'ordre de la notice |
 | `v25/s3c_maintien.py` | Le maintien (règle 2) : les petites pièces accrochées à la console tiennent par leurs côtes d'écrasement |
@@ -45,5 +50,6 @@ Données d'origine (ne pas modifier à la main) : `v23/v23b.pkl` (maquette assem
 ## Couleurs
 
 Blanc (coques, capots, clés) · Gris alu (cadres, moteurs, échelle) · Noir (toit, filets, écrans, pare-battages, socle) ·
-Teck (volant) · Taupe (coussins, fauteuils, SeaDek). Bobines prévues : Bambu Lab ; équivalents chez
+Teck (volant) · Beige (coussins, fauteuils, SeaDek ; « taupe » dans le programme). Bobines prévues : Bambu Lab, et
+SUNLU PLA Beige pour les coussins ; équivalents chez
 Caraïbes 3D Productions : PLA Basic Blanc, PLA+ Gris, PLA Basic Noir, PLA+ Beige, PLA+ Brun (Landu3D).

@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Contenu de la notice v25.4 facon Lego, SANS COLLE (tutoiement, phrases courtes). L'ordre des pieces est l'ordre verifie."""
+"""Contenu de la notice v25.5 facon Lego, SANS COLLE (tutoiement, phrases courtes). L'ordre des pieces est l'ordre verifie."""
 BG = (242, 244, 250); PANEL = (255, 255, 255)
 GW = [f"seadeck_plat_bord_{k}_{s}" for k in (1, 2, 3, 4) for s in ("babord", "tribord")]
 AV = ["coussin_avant_retour_babord", "coussin_avant_retour_tribord", "coussin_avant_dossier_babord", "coussin_avant_dossier_tribord",
       "coussin_avant_dossier_avant", "coussin_avant_assise_babord", "coussin_avant_assise_tribord", "coussin_avant_assise_avant"]
-PC = lambda k: [f"coussin_plat_bord_{k}_babord", f"coussin_plat_bord_{k}_tribord"]
+PC = ["coussin_plat_bord_babord", "coussin_plat_bord_tribord"]     # v25.5 : un seul coussin par cote
 def S(title, parts=None, todo=(), glue=None, tip=None, subs=None, **kw):
     if subs: parts = [p for s in subs for p in s['parts']]
     return dict(title=title, parts=parts, todo=list(todo), glue=glue, tip=tip, subs=subs, **kw)
@@ -39,7 +39,7 @@ STEPS = [
             sub("Coussin du dossier bas, enfilé par l'avant.", "coussin_banquette_basse_dossier"),
             sub("Coussin du dossier haut, par le dessus.", "coussin_banquette_haute_dossier"),
             sub("Coussin de l'assise haute, par le dessus.", "coussin_banquette_haute_assise"),
-            sub("Dos taupe derrière le dossier, poussé vers l'avant : ses 3 tenons losange dans les 3 trous.", "dos_dossier_arriere")]),
+            sub("Dos beige derrière le dossier, poussé vers l'avant : ses 3 tenons losange dans les 3 trous.", "dos_dossier_arriere")]),
     S("Le poste de pilotage", order=True,
       tip="Monte le volant sur la table, puis pose-le avant les fauteuils : après, le fauteuil bâbord lui barre le passage.",
       subs=[sub("Filet noir au dos du caisson : ses 2 tenons dans les trous du haut.", "filet_caisson"),
@@ -58,9 +58,9 @@ STEPS = [
        "D'abord les 2 retours, au bout.",
        "Puis les 2 dossiers le long des parois, et le dossier avant entre eux.",
        "Les 3 assises pour finir."]),
-    S("Les coussins de plat-bord", PC(1) + PC(2) + PC(3),
-      ["Chaque coussin taupe s'enfile sur les nervures blanches de la paroi, inclinées vers l'avant.",
-       "N° 1 à 3, de l'arrière vers l'avant."],
+    S("Les coussins de plat-bord", PC,
+      ["Un seul coussin par côté, d'un seul tenant : ses fentes vont sur les 6 bandes blanches de la paroi, inclinées vers l'avant.",
+       "Présente-le bien en face de la paroi, puis pousse-le droit dessus, sur toute sa longueur : il se clipse."],
       tip="Bâbord et tribord ne s'échangent pas : si ça force, essaie l'autre côté."),
     S("Les moteurs", order=True,
       tip="La gaine avant le moteur, toujours. Après, elle ne passe plus.",
