@@ -23,6 +23,9 @@ quand elle se mesure.
 - Whaler 17 : `python3 whaler17/build.py` → `whaler17/sorties/whaler.json` (format de la vitrine Nexform).
 - Sunfish : seulement les pièces finales v3 (`sunfish/pieces_v3/`) ; le programme est à reconstituer
   (voir `sunfish/README.md`).
+- Mégane R.S. Trophy « Easy Drift » (voiture, 1:20) : `./megane_rs4/construire.sh` (il faut les 5 photos du client dans
+  `megane_rs4/livree/photos/`, hors dépôt) → `megane_rs4/sorties/vision3d/`, la vision 3D qu'André valide AVANT toute
+  fabrication ; pas encore de kit d'impression (voir `megane_rs4/README.md`).
 - Avant de livrer, dans la sortie de `construire.sh` : `s3_assemblage.py` doit afficher
   « interferences > 0,02 mm3 : 0 » (aucun chevauchement dans la maquette assemblée), `s3b_chemins.py`
   « chemins de pose bloques : 0 » (ligne de conduite, règle 1 : chaque pièce se pose sans obstacle dans l'ordre
