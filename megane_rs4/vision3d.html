@@ -218,7 +218,7 @@ teinte = mix(teinte, vec3(0.26, 0.010, 0.010), gFeu);
 teinte = mix(teinte, vec3(0.009, 0.009, 0.011), gGrille);
 diffuseColor.rgb = teinte;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = mix(roughnessFactor, 0.05, max(gVerre, gPhare));
+roughnessFactor = mix(roughnessFactor, 0.14, max(gVerre, gPhare));      // verre un peu voile : pas de grand reflet blanc de la piece
 roughnessFactor = mix(roughnessFactor, 0.16, gFeu);
 roughnessFactor = mix(roughnessFactor, 0.7, gGrille);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -226,7 +226,7 @@ totalEmissiveRadiance += vec3(0.35, 0.012, 0.012) * gFeu;`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
 material.clearcoat = mix(material.clearcoat, 1.0, max(gVerre, gPhare));
-material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.05, max(gVerre, gPhare));
+material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.14, max(gVerre, gPhare));
 #endif`);
   };
   return m;

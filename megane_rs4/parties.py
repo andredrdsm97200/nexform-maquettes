@@ -133,9 +133,10 @@ def retros():
         coque = coque.translate([0, 0, 0])
         plat = Manifold.cube([0.3, 0.3, 0.3], True).translate([0, -0.15 - 0.040, 0])   # coupe : face interieure plate
         pod = (coque - plat)
-        tige = Manifold.cube([0.060, 0.050, 0.020], True).translate([0.0, -0.075, -0.040])
+        # le pied rejoint la porte : il plonge de 3 cm dans la carrosserie (racine a y 0,78 m, la caisse est a 0,81-0,85 m ici)
+        tige = Manifold.cube([0.070, 0.160, 0.050], True).translate([0.0, -0.120, -0.040])      # 2,5 mm d'epaisseur sur la maquette : imprimable
         pod = (pod + tige)
-        pod = pod.translate([0.507, 1.0, 1.06])
+        pod = pod.translate([0.507, 0.98, 1.06])        # largeur rétros compris 2,06 m (officiel : 2,07 m)
         if yc < 0: pod = pod.mirror([0, 1, 0])
         parts[f'retro_{nom}'] = tm(pod)
     return parts
@@ -148,7 +149,7 @@ def plancher():
     # lame avant : s'evase vers l'avant et depasse le nez de 2,5 cm
     lame = Polygon([(C.X(0.40), -0.64), (C.X(0.15), -0.78), (C.X(-0.025), -0.70), (C.X(-0.025), 0.70), (C.X(0.15), 0.78), (C.X(0.40), 0.64)])
     plan = unary_union([corps, lame.buffer(0.0)]).buffer(0.012).buffer(-0.012)
-    m = Manifold.extrude(poly_cs(plan), 0.040).translate([0, 0, 0.082])
+    m = Manifold.extrude(poly_cs(plan), 0.040).translate([0, 0, 0.065])      # dessus a 0,105 m : sous la caisse (dessous a 0,107 m au plus bas)
     return {'plancher': tm(m)}
 
 
@@ -172,8 +173,11 @@ def diffuseur_union(m): return m
 
 
 def antenne():
-    c = Manifold.cylinder(0.075, 0.020, 0.0055, 32).translate([0, 0, 0])
-    return {'antenne': tm(c.translate([-1.70, 0.0, 1.425]))}
+    """antenne de toit : posee sur le toit AJUSTE (elle suit la forme mesuree, elle ne flotte pas au-dessus)."""
+    d_ant = 3.55                                       # vers l'arriere du toit
+    z0 = float(C.ZT(d_ant)) - 0.025                    # plonge de 2,5 cm dans le toit
+    c = Manifold.cylinder(0.075 + 0.025, 0.020, 0.0055, 32)
+    return {'antenne': tm(c.translate([C.X(d_ant), 0.0, z0]))}
 
 
 def socle(marge=0.35, ep=0.055):

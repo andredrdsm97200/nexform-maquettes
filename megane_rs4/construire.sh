@@ -8,6 +8,7 @@ for p in p1_dessus p2_face p3_arriere_droit p4_arriere p5_gauche; do
   [ -f "livree/photos/$p.jpg" ] || { echo "Photo manquante : livree/photos/$p.jpg (les photos du client ne sont pas dans le dépôt)"; exit 1; }
 done
 
+python3 outils/controle_silhouettes.py   # la forme colle aux contours des 5 photos (7 cm au plus par vue) : sinon on s'arrete
 python3 outils/bake_grille.py 2048   # pour chaque point de la carrosserie, la couleur vue par chaque photo
 python3 outils/matieres.py 2048      # verre, phares, feux arrière, grille
 python3 outils/classer.py 2048       # orange / noir / blanc, fusion des photos, zones non vues comblées

@@ -8,7 +8,7 @@ reconstruire un kit d'impression, le modifier ou partir d'une maquette existante
 | Bowen 28 au 1:19 (507 mm) | [`bowen28/`](bowen28/) | Programme complet. Kit d'impression **v25.5, montage sans colle**, reconstruit en une commande |
 | Boston Whaler 17 Montauk au 1:12 | [`whaler17/`](whaler17/) | Programme du modèle du BAT v2 (affiché dans la vitrine Nexform) |
 | Sunfish 25 cm (1:16,8) | [`sunfish/`](sunfish/) | Les 19 pièces finales de la version 3 (STL) et leurs notes ; programme d'origine à reconstituer |
-| Renault Mégane R.S. Trophy « Easy Drift » au 1:20 (voiture) | [`megane_rs4/`](megane_rs4/) | Programme de la **vision 3D v1, à valider** : carrosserie, covering reproduit depuis 5 photos, pièces simplifiées. Fichiers d'impression après validation |
+| Renault Mégane R.S. Trophy « Easy Drift » au 1:20 (voiture) | [`megane_rs4/`](megane_rs4/) | Programme de la **vision 3D v2, à valider** : carrosserie ajustée sur les silhouettes de 5 photos, covering reproduit depuis ces photos, pièces simplifiées. Fichiers d'impression après validation |
 | Contrôles communs | [`commun/`](commun/) | Les contrôles de la [ligne de conduite](LIGNE_DE_CONDUITE.md), utilisés par tous les bateaux |
 
 ## Le plus simple : demander à Claude

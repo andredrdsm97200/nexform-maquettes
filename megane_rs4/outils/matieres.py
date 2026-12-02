@@ -28,11 +28,13 @@ CONTOURS_PHOTO = [
     ('p4', FEU, [(722, 404), (780, 410), (830, 408), (880, 400), (915, 395), (935, 398), (950, 410), (955, 425), (945, 438), (925, 445), (900, 450), (870, 448), (840, 440), (815, 430), (790, 420), (760, 414), (730, 414), (722, 408)]),
 ]
 # contours dans l'atlas (coordonnees d'un atlas de 1024 de large ; zone principale = lignes 0..1023 ; le bandeau du bas (bouchons) se trace sur les photos)
-VITRE_G = [(412, 312), (520, 311), (700, 312), (790, 316), (830, 325), (846, 338), (840, 352), (805, 372), (780, 389), (700, 392), (610, 388), (520, 384), (445, 377)]
+# vitre gauche : retracee sur l'atlas de la forme ajustee sur les photos (forme.json)
+VITRE_G = [(396, 314), (545, 310), (730, 316), (795, 320), (827, 334), (820, 350), (802, 367), (780, 382), (760, 389), (690, 392), (590, 390),
+           (505, 386), (445, 383), (410, 372), (396, 345)]
 VITRE_D = [(x, 1023 - y) for x, y in VITRE_G]
 CONTOURS_ATLAS = [
     (VERRE, VITRE_G), (VERRE, VITRE_D),
-    (VERRE, [(290, 386), (468, 386), (468, 640), (290, 640), (278, 600), (277, 430)]),               # pare-brise (hors bandeau pare-soleil)
+    (VERRE, [(334, 408), (468, 408), (468, 612), (334, 612), (322, 592), (322, 428)]),               # pare-brise (hors bandeau pare-soleil ; bord avant sur le bas du verre, pas sur le capot)
     (VERRE, [(936, 346), (1004, 340), (1010, 400), (1012, 560), (1004, 640), (936, 636), (928, 560), (926, 420)]),   # lunette arriere
 ]
 

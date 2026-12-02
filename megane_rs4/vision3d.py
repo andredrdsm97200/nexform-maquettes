@@ -20,7 +20,7 @@ import carrosserie as C
 import parties as PA
 
 OUT = ROOT + '/sorties/vision3d'
-VERSION, VERSION_ID = 'v1', 'v1'
+VERSION, VERSION_ID = 'v2', 'v2'
 ECHELLE = 20.0
 MM = 1000.0 / ECHELLE                       # metres reels -> mm de la maquette
 W_TEX = 2048
@@ -115,16 +115,19 @@ def config(pieces):
     f1 = lambda x: f"{x / 10:.1f}".replace('.', ',')
     return {
         "titre": "Mégane R.S. Trophy · Easy Drift", "sous_titre": "Renault Mégane R.S. Trophy en covering orange · maquette au 1:20",
-        "statut": f"À valider · {VERSION}", "version": f"Version 1 ({date})", "version_id": VERSION_ID,
+        "statut": f"À valider · {VERSION}", "version": f"Version 2 ({date})", "version_id": VERSION_ID,
         "modele": "m/megane_rs4.json", "socle": ["socle"], "eclate": 1.0, "vues": VUES,
         "exemple": "Par exemple : élargir la bande noire, changer l'orange, reprendre la forme du rétroviseur…",
         "couleurs": COULEURS, "palette": PALETTE, "liens": LIENS, "textures": {"livree": "t/livree.png", "matieres": "t/matieres.png"},
         "chiffres": [["1:20", "échelle de la maquette"], [f"{f1(ext[0])} cm", "de long"], [f"{f1(ext[2])} cm", "de large, rétros compris"],
                      [f"{f1(ext[1])} cm", "de haut"]],
         "points": [
+            {"t": "À valider d'abord : la forme", "d": "La carrosserie est maintenant calée sur le contour de tes 5 photos (caméras recalées, silhouette ajustée) : elle colle à 6 cm près au pire sur chaque vue (3 mm sur la maquette), aux cotes officielles 4,37 × 1,87 × 1,43 m. Dis-moi si la silhouette te convient avant qu'on affine les détails."},
+            {"t": "Nez, dessous, milieu de caisse : déduits", "d": "Ce que tes photos ne montrent pas (nez derrière les ailes, largeur au milieu, dessous) est déduit de la forme d'une Mégane et des cotes officielles. Si une zone te paraît fausse, touche-la : le repère retient l'endroit."},
             {"t": "Le covering vient de tes 5 photos", "d": "Les couleurs sont reprises des photos et posées sur la carrosserie, ramenées à 3 teintes (orange, noir, blanc). Le grand EASYDRIFT, le « e » du capot, le damier et les bandes y sont. Les petits textes et logos sont simplifiés (illisibles à cette échelle)."},
             {"t": "Le dessus du toit à l'arrière : à confirmer", "d": "Aucune photo ne le montre. Je l'ai fait blanc à gauche et orange à droite, comme on le devine des côtés. Si tu as une photo du toit vu de dessus, je le reprends."},
             {"t": "Pièces simplifiées", "d": "Roues à branches doubles avec inserts orange, disques et étriers ; rétroviseurs en galet ; pas de balais d'essuie-glace, de poignées ni de plaque. La calandre est lisse (nid d'abeille retiré) et le losange du constructeur est retiré : pas de logo de marque dans les fichiers."},
+            {"t": "Détails encore simples", "d": "Phares, bouclier avant, prises d'air et lunette arrière sont des volumes simples : leur dessin vient de la texture. On les affine une fois la forme validée."},
             {"t": "Matières", "d": "Vitres, phares et feux arrière sont brillants (verre, feux rouges) ; le covering est satiné. Dis-moi si tu préfères tout mat."},
             {"t": "Tu peux tester d'autres teintes", "d": "Sous la scène, les 3 pastilles Orange / Noir / Blanc changent le covering en direct. Si tu envoies une demande après avoir changé une teinte, elle est jointe à ta demande."},
             {"t": "Tu peux viser un endroit", "d": "Touche la voiture : un repère vert se pose à l'endroit touché, et « Demander une modification » l'enregistre avec la vue. Je retrouve ainsi l'endroit exact sur le covering."},

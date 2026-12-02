@@ -3,13 +3,15 @@
 Cotes en metres reels. Repere : x vers l'avant, y vers la gauche (babord), z vers le haut, sol z = 0,
 origine au milieu de l'empattement. Cotes constructeur : longueur 4,372 ; empattement 2,669 ;
 porte-a-faux avant 0,916 / arriere 0,786 ; largeur 1,874 (1,814 aux portes) ; hauteur 1,435.
-Le reste (profil, rayons, vitrage) est releve sur les photos du client.
+Le reste (profil, largeurs, rayons) est ajuste sur les silhouettes des 5 photos du client (donnees/forme.json).
 
 La coque est un loft de sections (une section tous les 1 a 3 cm) : chaque section est un polygone de
 points de controle arrondis par des raccords (coins). Le meme nombre de points par section permet de
 donner a chaque sommet une coordonnee de texture (u = distance au nez, v = position autour de la section) :
 c'est le « patron » du covering.
 """
+import json
+import os
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 import trimesh
@@ -45,6 +47,10 @@ WS = _tab([(0.000, 0.560), (0.015, 0.650), (0.050, 0.745), (0.110, 0.815), (0.20
            (0.650, 0.934), (0.916, 0.937), (1.25, 0.926), (1.60, 0.912), (2.20, 0.907), (2.90, 0.907),
            (3.30, 0.918), (3.585, 0.937), (3.85, 0.936), (4.05, 0.926), (4.18, 0.905), (4.27, 0.868),
            (4.33, 0.810), (4.372, 0.700)])                    # demi-largeur maxi
+WSH = _tab([(0.000, 0.525), (0.015, 0.615), (0.050, 0.710), (0.110, 0.780), (0.200, 0.835), (0.380, 0.877),
+            (0.650, 0.899), (0.916, 0.902), (1.25, 0.891), (1.60, 0.877), (2.20, 0.872), (2.90, 0.872),
+            (3.30, 0.883), (3.585, 0.902), (3.85, 0.901), (4.05, 0.891), (4.18, 0.870), (4.27, 0.833),
+            (4.33, 0.775), (4.372, 0.665)])                   # demi-largeur a l'epaule (bas des vitres) : WS - 0,035 a l'origine
 ZW = _tab([(0.0, 0.40), (0.10, 0.55), (0.30, 0.62), (0.90, 0.66), (1.8, 0.66), (2.8, 0.68), (3.585, 0.74),
            (4.1, 0.78), (4.30, 0.76), (4.372, 0.70)])         # hauteur de la largeur maxi
 ZBELT = _tab([(0.0, 0.60), (0.1, 0.72), (0.4, 0.82), (0.9, 0.92), (1.4, 0.945), (1.75, 1.010), (2.1, 1.040),
@@ -56,6 +62,17 @@ WT = _tab([(0.0, 0.50), (0.05, 0.62), (0.3, 0.72), (0.9, 0.77), (1.45, 0.80), (1
 EDGE = _tab([(0.0, 0.004), (1.4, 0.008), (1.8, 0.020), (2.5, 0.026), (3.9, 0.026), (4.1, 0.020), (4.3, 0.006),
              (4.372, 0.004)])                                 # chute du bord du dessus (bombe)
 R_CAPOT = _tab([(0.0, 0.10), (1.4, 0.10), (1.75, 0.025), (4.0, 0.025), (4.25, 0.10), (4.372, 0.10)])  # rayon des angles hauts
+
+# ---- forme ajustee sur les photos ------------------------------------------------------------------------------
+# donnees/forme.json (outils/ajustement/) remplace les tables ci-dessus par celles qui collent aux silhouettes des 5 photos
+# du client. TABLES_ORIGINE garde les tables d'avant l'ajustement (v1) : c'est le point de depart de l'ajustement.
+TABLES_AJUSTEES = ('ZT', 'WS', 'WT', 'ZB', 'ZW', 'WSH')
+TABLES_ORIGINE = {_nom: globals()[_nom] for _nom in TABLES_AJUSTEES}
+FORME_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'donnees', 'forme.json')
+if os.path.exists(FORME_JSON):
+    with open(FORME_JSON, encoding='utf-8') as _f:
+        for _nom, _t in json.load(_f)['tables'].items():
+            globals()[_nom] = PchipInterpolator(_t['d'], _t['v'], extrapolate=True)
 
 N_ECH = 5                      # points par coin arrondi
 
@@ -87,6 +104,7 @@ def section(d):
     d = float(np.clip(d, 0, L_TOT))
     zt, zb, ws, zw = float(ZT(d)), float(ZB(d)), float(WS(d)), float(ZW(d))
     wt, e = float(WT(d)), float(EDGE(d))
+    wsh = float(WSH(d))
     zbelt = min(float(ZBELT(d)), zt - 0.035)
     wb = max(ws - 0.075, 0.1)
     if d < 0.12:                                    # le nez : dessous plein largeur
@@ -95,8 +113,8 @@ def section(d):
     tail = np.clip((d - 4.12) / 0.15, 0, 1)
     hood = max(hood, tail)
     # coin d'epaule P4 et debut de vitre P5
-    p4 = np.array([ws - 0.035, zbelt])
-    p5 = np.array([ws - 0.075, zbelt + 0.012])
+    p4 = np.array([wsh, zbelt])
+    p5 = np.array([wsh - 0.040, zbelt + 0.012])
     if hood > 0:
         p4h = np.array([ws - 0.04, zt - 0.06])
         p5h = np.array([(ws - 0.04 + wt) / 2, zt - 0.025])
