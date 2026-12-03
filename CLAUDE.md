@@ -28,6 +28,10 @@ quand elle se mesure.
   fabrication ; pas encore de kit d'impression (voir `megane_rs4/README.md`). Sa forme est ajustée sur les silhouettes des
   photos (`megane_rs4/outils/ajustement/`) : `construire.sh` s'arrête si `outils/controle_silhouettes.py` affiche
   « silhouettes hors tolerance (> 7 cm) » avec un nombre non nul. Forme modifiée : retracer les vitres (`outils/matieres.py`).
+- Mégane R.S. 2020 (voiture, 1:20, tracée d'après le plan vectoriel) : `./megane_rs4/plan/construire.sh` (environ 40 s)
+  → `megane_rs4/plan/sorties/`, la vision 3D à valider et le modèle assemblé en 3MF ; il s'arrête au premier contrôle
+  en échec (assemblage et pose, silhouettes comparées au plan, plateau et supports : voir `megane_rs4/plan/README.md`).
+  Le plan (sous licence) ne va pas dans le dépôt. Pas de kit d'impression avant la validation d'André.
 - Avant de livrer, dans la sortie de `construire.sh` : `s3_assemblage.py` doit afficher
   « interferences > 0,02 mm3 : 0 » (aucun chevauchement dans la maquette assemblée), `s3b_chemins.py`
   « chemins de pose bloques : 0 » (ligne de conduite, règle 1 : chaque pièce se pose sans obstacle dans l'ordre

@@ -14,3 +14,5 @@ lxml>=5.0
 # Mégane RS (voiture) : plaquage du covering à partir des photos
 numba>=0.60
 opencv-python-headless>=4.9
+# seulement pour relever un plan vectoriel (megane_rs4/plan/outils/extraire_plan.py ; il faut aussi Ghostscript)
+pymupdf>=1.24

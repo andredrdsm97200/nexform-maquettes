@@ -1,5 +1,8 @@
 # Renault Mégane R.S. Trophy « Easy Drift » au 1:20 – vision 3D v2
 
+> Une autre maquette de Mégane R.S. (2020, sans covering), tracée d'après un plan vectoriel, est dans [`plan/`](plan/)
+> avec sa propre chaîne et sa propre visionneuse.
+
 **État : vision 3D v2 à valider par André, la forme d'abord.** Les fichiers d'impression, la notice de montage et la
 place dans la marina Nexform viennent après sa validation (consigne du projet : on regarde et on corrige dans la
 vision 3D d'abord, on fabrique ensuite).
