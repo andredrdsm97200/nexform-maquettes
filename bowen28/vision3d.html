@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>__TITRE__ · vision 3D</title>
+<title>__ONGLET__</title>
+<meta name="claude:search" content="__RECHERCHE__">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@500&display=swap">
 <style>
 /* VOICE : un atelier de maquettiste, net et précis : on regarde la maquette sous tous les angles et on note ce qui change.
@@ -124,7 +125,7 @@ footer{padding:24px max(4vw,16px) 28px;color:var(--muted);font-size:14px}footer 
 <p class="note" id="vtxt">Chargement…</p><div class="actions"><button class="btn fort" type="button" id="valider" hidden>Valider cette version</button></div></div>
 <div class="carte" id="carte-changements" hidden><h2 style="margin-bottom:12px" id="ctitre">Ce qui change</h2><ul class="changements" id="changements"></ul></div>
 <div class="carte"><h2 style="margin-bottom:12px">La maquette</h2><dl class="chiffres" id="chiffres"></dl></div>
-<div class="carte"><h2 style="margin-bottom:12px">Points à valider</h2><ol class="points" id="points"></ol></div>
+<div class="carte" id="carte-points"><h2 style="margin-bottom:12px">Points à valider</h2><ol class="points" id="points"></ol></div>
 <div class="carte large"><h2 style="margin-bottom:12px">Les pièces</h2><div id="pieces"></div></div>
 </section>
 </main>
@@ -148,6 +149,9 @@ if (CFG.changements && CFG.changements.items && CFG.changements.items.length) {
   $('ctitre').textContent = CFG.changements.titre || 'Ce qui change';
   $('changements').innerHTML = CFG.changements.items.map(p => `<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
   $('carte-changements').hidden = false;
+}
+if (CFG.partage) {   // page a partager : la maquette seule, sans les notes de validation ni le carnet de demandes
+  ['carte-demandes', 'carte-validation', 'carte-points', 'fdemande'].forEach(id => $(id).remove());
 }
 if (CFG.option) $('voiles').innerHTML = CFG.option.libelles.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${esc(t)}</button>`).join('');
 else $('voiles').style.display = 'none';                  // pas d'option (Bowen 28 : pas de voiles)
@@ -352,6 +356,7 @@ charger().then(() => requestAnimationFrame(boucle)).catch(err => {
 });
 
 // ---------------------------------------------------------------- demandes de modification et validation (base de l'artefact)
+if (!CFG.partage) {
 let db = null, ouvertes = 0, cible = '', validation = null, confirmer = 0;
 const form = $('form'), dnote = $('dnote'), arr = v => [v.x, v.y, v.z].map(x => Math.round(x * 10) / 10);
 const quand = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); };
@@ -439,6 +444,7 @@ $('valider').addEventListener('click', async () => {
   db.doc('validations/' + CFG.version_id).onSnapshot(s => { validation = s.exists ? s.data() : null; majValidation(); }, () => {});
   majValidation();
 })();
+}
 }
 </script>
 </body>

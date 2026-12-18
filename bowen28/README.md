@@ -16,6 +16,8 @@ plat-bord suivent la paroi courbe du cockpit au jeu de 0,1 mm et s'impriment deb
 `bowen28/sorties/vision3d/` (la page et son modèle, à pleine résolution), publiée comme artefact
 « Bowen 28 · KANPAÏ 2.O · vision 3D ». André y demande ses modifications et valide la version ; le kit, la notice
 et la place dans la marina Nexform viennent ensuite.
+Le même script écrit `bowen28/sorties/partage/` : la maquette seule, à partager, créée comme artefact
+« Bowen 28 · KANPAÏ 2.O » (https://claude.ai/artifact/FvrEq7ESAUvuK7MZdUaMtU, privé tant qu'André ne le partage pas).
 
 ## Comment c'est construit
 
@@ -32,7 +34,7 @@ et la place dans la marina Nexform viennent ensuite.
 | `v25/pare_battages25.py` | v25 : les 4 pare-battages (œil pour la ficelle), leurs 4 anneaux encastrés dans les parois du cockpit et (v25.2) leurs 4 crochets alu |
 | `v25/moteur25.py` | v25.3 : la partie grise de chaque moteur en 3 pièces imprimées à plat (bloc, embase, hélice) et la cheville du capot |
 | `v25/socle25.py` | v25.4 : le socle d'un seul morceau (les 2 berceaux reliés par une poutre), noir, le nom du bateau en Exo 2 Black italique et le logo Nexform en relief de 0,8 mm sur les 2 flancs ; seul sur le plateau P10 |
-| `vision3d.py`, `vision3d.html` | La vision 3D à faire valider par André (page, modèle, carnet de demandes) |
+| `vision3d.py`, `vision3d.html` | La vision 3D à faire valider par André (page, modèle, carnet de demandes) ; et la même maquette à partager (`sorties/partage/`, sans notes de validation, demandes ni validation) |
 | `v25/s4_coussins.py` | Les 16 coussins, recalés sur les coques ; contrôle de la règle 3 (les coussins de plat-bord épousent la coque imprimée) |
 | `v25/combler25.py` | v25.5 : les 2 coussins de plat-bord (un par côté), dessinés sur les nervures de la coque imprimée (carte de saillie vue de l'axe) : même arrondi que les bandes blanches, jusqu'à leur bout, dos à 0,1 mm de la paroi, côtes de clipsage, impression à l'envers ; fonction `affleurement` : le contrôle de la règle 3 |
 | `v25/s3_assemblage.py` | La maquette assemblée, avec contrôle de tous les chevauchements |

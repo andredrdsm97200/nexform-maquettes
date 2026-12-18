@@ -9,12 +9,15 @@
     boudin) ; ecarts de la vue eclatee repris de la notice.
 Usage : apres ./construire.sh, python3 bowen28/vision3d.py, puis publier le dossier sorties/vision3d (index.html et
 m/bowen28.json) dans l'artefact, avec la capacite db.
+Il ecrit aussi sorties/partage : la meme maquette a partager, sans notes de validation, carnet de demandes ni
+validation (CFG.partage), artefact « Bowen 28 · KANPAÏ 2.O » : https://claude.ai/artifact/FvrEq7ESAUvuK7MZdUaMtU.
 """
 import os
 import sys
 import json
 import base64
 import pickle
+import shutil
 import datetime
 import numpy as np
 
@@ -23,6 +26,7 @@ sys.path.insert(0, ROOT); sys.path.insert(0, ROOT + '/v25')
 from noms25 import nice
 
 OUT = ROOT + '/sorties/vision3d'
+PARTAGE = ROOT + '/sorties/partage'           # la page a partager (sans validation ni demandes)
 VERSION, VERSION_ID = 'v25.5', 'v25_5'
 ALLEGER = {}             # part des faces retirees par piece : aucune (la vue doit montrer la maquette telle qu'imprimee)
 COULEURS = {
@@ -126,6 +130,10 @@ def config(n_pieces, n_couleurs, allV):
         "statut": f"À valider · {VERSION}", "version": f"Version 25.5 ({date})", "version_id": VERSION_ID,
         "modele": "m/bowen28.json", "socle": ["socle"], "eclate": 1.0, "vues": VUES,
         "exemple": "Par exemple : la taille d'une fenêtre, une couleur, un coussin à reprendre…",
+        "onglet": "Bowen 28 · KANPAÏ 2.O · vision 3D",
+        "recherche": ("Page de validation de la maquette 3D du Bowen 28 KANPAÏ 2.O, un bateau à moteur center console au 1:19 "
+                      "imprimé en 3D par Nexform 3D Marine. On fait tourner la maquette, on l'éclate en pièces, on note des "
+                      "demandes de modification et on valide la version avant le kit d'impression."),
         "couleurs": COULEURS,
         "chiffres": [["1:19", "échelle de la maquette"], [f"{ext[0] / 10:.0f} cm".replace('.', ','), "de long, moteurs compris"],
                      [f"{ext[1] / 10:.0f} cm".replace('.', ','), "de haut, sur son socle"], [str(n_pieces), f"pièces, en {n_couleurs} couleurs"]],
@@ -157,7 +165,22 @@ if __name__ == '__main__':
     os.makedirs(OUT + '/m', exist_ok=True)
     json.dump(m, open(OUT + '/m/bowen28.json', 'w'), separators=(',', ':'))
     cfg = config(len(D), len({n.split('__')[0] for n in D}), allV)
-    page = open(ROOT + '/vision3d.html', encoding='utf-8').read()
-    page = page.replace('__CFG__', json.dumps(cfg, ensure_ascii=False).replace('<', '\\u003c')).replace('__TITRE__', cfg['titre']).replace('__EXEMPLE__', cfg['exemple'])
-    open(OUT + '/index.html', 'w', encoding='utf-8').write(page)
+    gabarit = open(ROOT + '/vision3d.html', encoding='utf-8').read()
+
+    def remplir(c):
+        return gabarit.replace('__CFG__', json.dumps(c, ensure_ascii=False).replace('<', '\\u003c')).replace('__ONGLET__', c['onglet']).replace('__TITRE__', c['titre']).replace('__EXEMPLE__', c['exemple']).replace('__RECHERCHE__', c['recherche'])
+
+    open(OUT + '/index.html', 'w', encoding='utf-8').write(remplir(cfg))
+    # la page a partager : la meme maquette, sans les notes de validation, le carnet de demandes ni la validation
+    part = dict(cfg, partage=True, statut="Imprimée en 3D", points=[], changements=None, exemple='',
+                vues=[v for v in VUES if not v[0].startswith('Coussin')],
+                pied=["Maquette imprimée en 3D pièce par pièce et montée sans colle, par Nexform 3D Marine."],
+                onglet="Bowen 28 · KANPAÏ 2.O",
+                recherche=("Visionneuse 3D d'une maquette de bateau à moteur center console, le Bowen 28 KANPAÏ 2.O au 1:19, "
+                           "sur son socle noir à son nom. On fait tourner la maquette, on zoome, on l'éclate en pièces et on "
+                           "touche une pièce pour voir son nom. Coque blanche, sellerie beige, taud noir et deux hors-bord, "
+                           "comme une fiche de modèle réduit imprimé en 3D par Nexform 3D Marine."))
+    os.makedirs(PARTAGE + '/m', exist_ok=True)
+    shutil.copy(OUT + '/m/bowen28.json', PARTAGE + '/m/bowen28.json')
+    open(PARTAGE + '/index.html', 'w', encoding='utf-8').write(remplir(part))
     print(f"vision 3D : {len(D)} pieces, {nf} faces, modele {os.path.getsize(OUT + '/m/bowen28.json') / 1e6:.1f} Mo -> {OUT}")
